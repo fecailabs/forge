@@ -90,6 +90,7 @@ forge sign -set sub=1 -set role=admin -secret s3cr3t -alg HS256
 | `confusion` | RS256-to-HS256 forgery across key forms, needs `-pub` |
 | `jwk` | Embed a generated key in the header (CVE-2018-0114) |
 | `jku` | Forge with an attacker `jku` and print the JWKS, needs `-jku` |
+| `x5c` | Embed a self-signed certificate in the header (CVE-2018-0114 variant) |
 | `kid` | kid path traversal (`-file`) or injection (`-sqli`) |
 | `crack` | Recover a weak HMAC secret (`-w`, else built-in list) |
 | `tamper` | Change claims and re-sign |

@@ -9,7 +9,7 @@ require_relative "report"
 
 module Forge
   module CLI
-    COMMANDS = %w[analyze decode none nullsig confusion jwk jku kid crack tamper sign].freeze
+    COMMANDS = %w[analyze decode none nullsig confusion jwk jku x5c kid crack tamper sign].freeze
 
     module_function
 
@@ -30,6 +30,7 @@ module Forge
       when "nullsig" then nullsig(positional)
       when "confusion" then confusion(positional, options)
       when "jwk" then jwk(positional, options)
+      when "x5c" then x5c(positional, options)
       when "jku" then jku(positional, options)
       when "kid" then kid(positional, options)
       when "crack" then crack(positional, options, color)
@@ -92,6 +93,12 @@ module Forge
       token = Token.parse(require_token(positional))
       result = Attack.jwk_injection(token, payload(token, options))
       emit_forgery(result, options)
+      0
+    end
+
+    def x5c(positional, options)
+      token = Token.parse(require_token(positional))
+      emit_forgery(Attack.x5c_injection(token, payload(token, options)), options)
       0
     end
 

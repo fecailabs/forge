@@ -95,6 +95,18 @@ check("jwk injection embeds a public key and verifies with its private key") do
   assert(pub.verify(OpenSSL::Digest.new("SHA256"), forged.signature, forged.signing_input), "embedded key does not verify the signature")
 end
 
+check("x5c injection embeds a self-signed certificate and verifies") do
+  rsa_token = "#{Forge::Codec.encode_json({ "alg" => "RS256", "typ" => "JWT" })}.#{Forge::Codec.encode_json({ "sub" => "1" })}.#{Forge::Codec.encode("x")}"
+  token = Forge::Token.parse(rsa_token)
+  result = Forge::Attack.x5c_injection(token, { "sub" => "admin" })
+  forged = Forge::Token.parse(result["token"])
+  chain = forged.header["x5c"]
+  assert(chain.is_a?(Array) && chain.length == 1, "x5c chain missing")
+  certificate = OpenSSL::X509::Certificate.new(chain.first.unpack1("m0"))
+  assert(certificate.public_key.verify(OpenSSL::Digest.new("SHA256"), forged.signature, forged.signing_input), "embedded certificate does not verify the signature")
+  assert(forged.payload["sub"] == "admin", "payload not applied")
+end
+
 check("confusion emits multiple key-form variants") do
   key = OpenSSL::PKey::RSA.new(2048)
   pem = key.public_key.to_pem

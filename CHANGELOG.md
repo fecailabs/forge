@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0
+
+- Added `x5c` certificate header injection: embed a generated self-signed certificate in
+  the header and sign RS256 with its key, for verifiers that trust the embedded chain.
+
 ## 0.2.0
 
 - Added `jwk` header injection (CVE-2018-0114): generate a keypair, embed the public key in
