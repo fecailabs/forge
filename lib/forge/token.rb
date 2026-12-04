@@ -6,6 +6,7 @@ module Forge
 
     def self.parse(raw)
       parts = raw.strip.split(".", -1)
+      raise ArgumentError, "this looks like a JWE (five sections); forge attacks signed JWS tokens, not encrypted ones" if parts.length == 5
       raise ArgumentError, "a JWT has three dot-separated sections" unless parts.length == 3
 
       header = Codec.decode_json(parts[0])

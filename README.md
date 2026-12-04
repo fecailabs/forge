@@ -9,14 +9,21 @@ re-signs tampered claims — using only the Ruby standard library.
 - **Decode and audit** a token: pretty-printed header, payload and signature, plus findings
   for alg:none, embedded `jwk`, `jku`/`x5u` key sources, `kid` injection surface, missing
   expiry and expired tokens.
-- **alg:none** forgeries in four casing variants (`none`, `None`, `NONE`, `nOnE`) with the
-  signature stripped.
-- **Algorithm confusion** (RS256 to HS256): re-sign the token with HMAC using the server's
-  RSA public key as the secret.
-- **Secret cracking** for HS256, HS384 and HS512 against a wordlist, with constant-time
-  comparison.
-- **Tamper and sign**: modify claims and re-sign with a known secret, or build a token from
-  scratch.
+- **alg:none** forgeries in four casing variants (`none`, `None`, `NONE`, `nOnE`), each in
+  stripped and no-trailing-dot form, plus a **null-signature** forgery that keeps the
+  original algorithm with an empty signature.
+- **Algorithm confusion** (RS256 to HS256): re-sign with HMAC using the server's RSA public
+  key, emitting multiple key serialisations (SPKI, trailing-newline toggles, CRLF, DER) to
+  satisfy the byte-for-byte key-match requirement.
+- **jwk header injection** (CVE-2018-0114): embed a generated public key in the header and
+  sign with its private key.
+- **jku header injection**: forge the token and print the attacker JWKS to host.
+- **kid manipulation**: path traversal (sign with an empty key against `/dev/null`) and
+  injection payloads.
+- **Secret cracking** for HS256/384/512 against a wordlist or a built-in common-secrets
+  list (run automatically when no wordlist is given), with constant-time comparison.
+- **Tamper and sign**: modify claims and re-sign with a known or blank secret, or build a
+  token from scratch.
 - Human-readable and JSON output.
 - No runtime gem dependencies.
 
@@ -78,9 +85,13 @@ forge sign -set sub=1 -set role=admin -secret s3cr3t -alg HS256
 | --- | --- |
 | `analyze` (default) | Decode and audit a token |
 | `decode` | Alias for analyze |
-| `none` | Emit alg:none forgeries |
-| `confusion` | RS256-to-HS256 forgery, needs `-pub` |
-| `crack` | Recover a weak HMAC secret, needs `-w` |
+| `none` | Emit alg:none forgeries (stripped and no-dot) |
+| `nullsig` | Strip the signature while keeping the algorithm |
+| `confusion` | RS256-to-HS256 forgery across key forms, needs `-pub` |
+| `jwk` | Embed a generated key in the header (CVE-2018-0114) |
+| `jku` | Forge with an attacker `jku` and print the JWKS, needs `-jku` |
+| `kid` | kid path traversal (`-file`) or injection (`-sqli`) |
+| `crack` | Recover a weak HMAC secret (`-w`, else built-in list) |
 | `tamper` | Change claims and re-sign |
 | `sign` | Build and sign a token |
 
